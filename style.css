@@ -1,0 +1,291 @@
+/* ============================================================
+   CALCULATOR — style.css
+   Palette: near-black body · graphite buttons · amber operators
+   ============================================================ */
+
+/* ── Reset & base ─────────────────────────────────────────── */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* ── Design tokens ────────────────────────────────────────── */
+:root {
+  /* Background */
+  --bg-page:        #111214;
+  --bg-calc:        #1c1d20;
+
+  /* Surfaces */
+  --surface-display: #16171a;
+  --surface-digit:   #2a2b2f;
+  --surface-util:    #323439;
+  --surface-op:      #e8a020;       /* amber — the signature element */
+  --surface-equals:  #f0b030;
+
+  /* Text */
+  --text-primary:   #f0f0f0;
+  --text-secondary: #888a8f;
+  --text-op:        #1a1000;        /* dark on amber */
+  --text-result:    #ffffff;
+
+  /* Interaction */
+  --hover-digit:    #353639;
+  --hover-util:     #3d3e43;
+  --hover-op:       #f0b030;
+  --active-scale:   0.94;
+
+  /* Radii & shadows */
+  --radius-calc:    24px;
+  --radius-btn:     14px;
+  --shadow-calc:    0 32px 80px rgba(0,0,0,.7), 0 0 0 1px rgba(255,255,255,.04);
+  --shadow-btn:     0 2px 6px rgba(0,0,0,.35);
+  --shadow-op:      0 4px 16px rgba(232,160,32,.30);
+
+  /* Typography */
+  --font-ui:        'SF Pro Display', 'Segoe UI', system-ui, sans-serif;
+
+  /* Spacing */
+  --gap:            10px;
+  --pad:            20px;
+}
+
+/* ── Page layout ──────────────────────────────────────────── */
+body {
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-page);
+  font-family: var(--font-ui);
+  padding: 16px;
+
+  /* Subtle radial glow behind calculator */
+  background-image:
+    radial-gradient(ellipse 60% 50% at 50% 50%,
+      rgba(232,160,32,.06) 0%,
+      transparent 70%);
+}
+
+.app {
+  width: 100%;
+  max-width: 380px;
+}
+
+/* ── Calculator card ──────────────────────────────────────── */
+.calculator {
+  background: var(--bg-calc);
+  border-radius: var(--radius-calc);
+  box-shadow: var(--shadow-calc);
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,.06);
+  padding: var(--pad);
+  padding-top: 24px;
+  user-select: none;
+}
+
+/* ── Display ──────────────────────────────────────────────── */
+.display {
+  background: var(--surface-display);
+  border-radius: 14px;
+  padding: 20px 22px 16px;
+  margin-bottom: 18px;
+  min-height: 106px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border: 1px solid rgba(255,255,255,.05);
+}
+
+.display__expression {
+  font-size: 14px;
+  color: var(--text-secondary);
+  text-align: right;
+  min-height: 18px;
+  letter-spacing: .02em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: opacity .15s ease;
+}
+
+.display__result {
+  font-size: 48px;
+  font-weight: 300;
+  color: var(--text-result);
+  text-align: right;
+  letter-spacing: -1px;
+  line-height: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  /* Smooth size change when number grows long */
+  transition: font-size .12s ease;
+}
+
+/* Shrink result font when text overflows */
+.display__result.shrink-1 { font-size: 36px; }
+.display__result.shrink-2 { font-size: 28px; }
+.display__result.shrink-3 { font-size: 22px; }
+
+/* Error state */
+.display__result.is-error {
+  color: #ff6b6b;
+  font-size: 22px;
+  font-weight: 400;
+}
+
+/* ── Keypad grid ──────────────────────────────────────────── */
+.keypad {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: repeat(5, 1fr);
+  gap: var(--gap);
+}
+
+/* ── Buttons — base ───────────────────────────────────────── */
+.btn {
+  position: relative;
+  border: none;
+  border-radius: var(--radius-btn);
+  cursor: pointer;
+  font-family: var(--font-ui);
+  font-size: 20px;
+  font-weight: 400;
+  height: 72px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--shadow-btn);
+  outline: none;
+
+  /* Smooth hover + press transitions */
+  transition:
+    background .12s ease,
+    transform .08s ease,
+    box-shadow .12s ease;
+
+  /* Ripple layer */
+  overflow: hidden;
+}
+
+.btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: rgba(255,255,255,0);
+  transition: background .15s ease;
+}
+
+/* ── Button variants ──────────────────────────────────────── */
+
+/* Digits */
+.btn--digit {
+  background: var(--surface-digit);
+  color: var(--text-primary);
+  font-size: 22px;
+  font-weight: 300;
+}
+.btn--digit:hover  { background: var(--hover-digit); }
+
+/* Utility (AC, DEL, %) */
+.btn--util {
+  background: var(--surface-util);
+  color: var(--text-primary);
+  font-size: 18px;
+  font-weight: 500;
+  letter-spacing: .01em;
+}
+.btn--util:hover { background: var(--hover-util); }
+
+/* Operators (÷ × − +) — amber signature */
+.btn--operator {
+  background: var(--surface-op);
+  color: var(--text-op);
+  font-size: 26px;
+  font-weight: 500;
+  box-shadow: var(--shadow-op);
+}
+.btn--operator:hover {
+  background: var(--hover-op);
+  box-shadow: 0 6px 20px rgba(232,160,32,.45);
+}
+
+/* Active operator highlight */
+.btn--operator.is-active {
+  background: var(--text-result);
+  color: var(--surface-op);
+  box-shadow: 0 4px 18px rgba(255,255,255,.15);
+}
+
+/* Equals */
+.btn--equals {
+  background: linear-gradient(145deg, #f5b830, #e8960a);
+  color: var(--text-op);
+  font-size: 28px;
+  font-weight: 400;
+  box-shadow: 0 4px 18px rgba(232,160,32,.45);
+  grid-column: span 2;
+}
+.btn--equals:hover {
+  background: linear-gradient(145deg, #fac840, #f0a010);
+  box-shadow: 0 6px 26px rgba(232,160,32,.60);
+}
+
+/* Zero spans two columns */
+.btn--zero {
+  grid-column: span 1;
+  justify-content: center;
+}
+
+/* ── Press state ──────────────────────────────────────────── */
+.btn:active {
+  transform: scale(var(--active-scale));
+}
+
+.btn:active::after {
+  background: rgba(255,255,255,.08);
+}
+
+/* Keyboard-focus ring */
+.btn:focus-visible {
+  box-shadow: 0 0 0 3px rgba(232,160,32,.55);
+}
+
+/* ── Keyboard-active class (applied by JS) ────────────────── */
+.btn.key-active {
+  transform: scale(var(--active-scale));
+}
+
+.btn.key-active::after {
+  background: rgba(255,255,255,.10);
+}
+
+/* ── Responsive tweaks ────────────────────────────────────── */
+
+/* Tablet */
+@media (min-width: 480px) {
+  .app { max-width: 400px; }
+  .btn { height: 78px; }
+  .display__result { font-size: 54px; }
+}
+
+/* Mobile — tight screens */
+@media (max-width: 360px) {
+  :root { --gap: 8px; --pad: 14px; }
+  .btn { height: 64px; font-size: 18px; }
+  .display__result { font-size: 42px; }
+  .display { padding: 16px 16px 12px; min-height: 90px; }
+}
+
+/* Respect reduced-motion preference */
+@media (prefers-reduced-motion: reduce) {
+  .btn,
+  .btn::after,
+  .display__result,
+  .display__expression {
+    transition: none;
+  }
+}
